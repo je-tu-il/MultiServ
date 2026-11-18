@@ -1,0 +1,37 @@
+#cloud-config
+hostname: debian-server
+manage_etc_hosts: true
+
+users:
+  - name: debian
+    gecos: Debian Server User
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEHaXn8RABGBQ3YBQqGRVbcl/GGEyXgCTMC3R5fJHJ5e debian-server-jules
+
+ssh_pwauth: false
+disable_root: false
+
+package_update: true
+packages:
+  - sudo
+  - curl
+  - git
+  - python3
+  - python3-pip
+  - python3-venv
+  - openssh-server
+  - avahi-daemon
+
+runcmd:
+  - [ systemctl, enable, ssh ]
+  - [ systemctl, restart, ssh ]
+  - [ systemctl, enable, avahi-daemon ]
+  - [ systemctl, restart, avahi-daemon ]
+  - [ su, -, debian, -c, "python3 -m venv /home/debian/antigravity-env" ]
+  - [ su, -, debian, -c, "/home/debian/antigravity-env/bin/pip install --upgrade pip" ]
+  - [ su, -, debian, -c, "/home/debian/antigravity-env/bin/pip install google-antigravity" ]
+  - [ su, -, debian, -c, "echo 'source /home/debian/antigravity-env/bin/activate' >> /home/debian/.bashrc" ]
+  - [ pip, install, --break-system-packages, google-antigravity ]

@@ -1,0 +1,13 @@
+﻿# Large ISOs & disk dumps
+*.iso
+*.raw
+*.bin
+*.tar.xz
+*.img
+rufus.exe
+
+# Python caches
+__pycache__/
+*.pyc
+venv/
+.env
